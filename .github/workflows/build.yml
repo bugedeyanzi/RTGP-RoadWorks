@@ -1,0 +1,59 @@
+name: build
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: JDK 8 (compile toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: JDK 25 (runs Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Gradle 9.9.4
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+
+      - name: Fetch compile-only dependencies
+        run: |
+          mkdir -p libs
+          curl -fsSL -o libs/cavebiomesapi-1.1.6.jar             https://cdn.modrinth.com/data/5PQiDrTN/versions/3ooTo5K6/cavebiomesapi-1.1.6.jar
+          curl -fsSL -o libs/RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.7/RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar
+          echo "eca5842ba009650892076903c5bf49d6b2e792e3  libs/cavebiomesapi-1.1.6.jar" | sha1sum -c -
+
+      - name: Build
+        run: |
+          echo "JAVA_HOME      = $JAVA_HOME"
+          echo "JAVA_HOME_8_X64= $JAVA_HOME_8_X64"
+          gradle build --stacktrace --no-daemon \
+            -Porg.gradle.java.installations.paths="$JAVA_HOME_8_X64" \
+            -Porg.gradle.java.installations.auto-detect=false \
+            -Porg.gradle.java.installations.auto-download=false
+
+      - name: Report artifact
+        if: always()
+        run: ls -la build/libs || true
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: RTGP-RoadWorks
+          path: build/libs/*.jar
+          if-no-files-found: warn
