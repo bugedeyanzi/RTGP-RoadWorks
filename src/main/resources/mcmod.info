@@ -1,0 +1,12 @@
+[
+{
+  "modid": "rtgproads",
+  "name": "RTGP-RoadWorks",
+  "description": "RTGP-RoadWorks (RTGP-路工): seed-based world-generated road network for RTGP-SkyRailway. Requires RTGP-SkyRailway (modid rtg) and CaveBiomesAPI.",
+  "version": "0.1.0",
+  "mcversion": "1.12.2",
+  "url": "https://github.com/bugedeyanzi/RTGP-RoadWorks",
+  "authorList": ["bugedeyanzi"],
+  "credits": "Road network geometry derives from RTGP-SkyRailway feature/roads (Team-RTG)."
+}
+]
