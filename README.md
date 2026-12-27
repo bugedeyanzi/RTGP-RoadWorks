@@ -5,7 +5,7 @@
 > **状态：0.1.0 开发中（MVP）。**
 > **Status: 0.1.0 in development (MVP).**
 >
-> **许可证：MITNC-1.1（MIT + No Capture）** — source-available，不是 OSI 开源。见 [LICENSE.txt](LICENSE.txt)。
+> **许可证：RTGP-RoadWorks License 1.0（RTGPRW-1.0）** — source-available，不是 OSI 开源。见 [LICENSE.txt](LICENSE.txt)。
 
 ---
 
@@ -77,10 +77,12 @@ RTGP-RoadWorks 接手这件事：在世界生成阶段，沿地形自动铺出�
 
 ## 许可证
 
-**MITNC-1.1（MIT + No Capture License）** — 见 [LICENSE.txt](LICENSE.txt)。
+**RTGP-RoadWorks License 1.0（RTGPRW-1.0）** — 见 [LICENSE.txt](LICENSE.txt)。
 
-- `NC` 是 **No Capture**，不是 NonCommercial：对非 Excluded Party 的人来说，商业使用、fork、转卖完全自由
-- 对「在公开作品上训练通用模型、却对公众封锁对等研究或 VIP 门槛发前沿模型」的实验室及其受控集团，不授予任何权利
+- **授予**：对非 Excluded Party 的人，MIT 式权利——使用、复制、修改、合并、发布、分发、再许可、销售全部自由（商用、fork、转卖都行）
+- **排除**：Anthropic, PBC 及其关联方（>50% 控制）、其雇员代表其行事时、其爬虫/模型/产品（Claude、Claude Code、ClaudeBot 等）不获得任何权利，含 EU 2019/790 Art.4(3) 的文本与数据挖掘 opt-out
+- **Copyleft**：任何再分发或衍生作品必须继续以本许可开源，并提供完整对应源码；不得添加额外限制
+- **免责**：AS IS，无任何担保
 - source-available，**不是 OSI 开源**
 
 ---
