@@ -5,7 +5,7 @@
 > **状态：0.1.0 开发中（MVP）。**
 > **Status: 0.1.0 in development (MVP).**
 >
-> **许可证：RTGP-RoadWorks License 1.0（RTGPRW-1.0）** — source-available，不是 OSI 开源。见 [LICENSE.txt](LICENSE.txt)。
+> **许可证：RTGP-RoadWorks License 1.1（RTGPRW-1.1）** — source-available，不是 OSI 开源。见 [LICENSE.txt](LICENSE.txt)。
 
 ---
 
@@ -77,13 +77,12 @@ RTGP-RoadWorks 接手这件事：在世界生成阶段，沿地形自动铺出�
 
 ## 许可证
 
-**RTGP-RoadWorks License 1.0（RTGPRW-1.0）** — 见 [LICENSE.txt](LICENSE.txt)。
+**RTGP-RoadWorks License 1.1（RTGPRW-1.1）** — 见 [LICENSE.txt](LICENSE.txt)。
 
-- **授予**：对非 Excluded Party 的人，MIT 式权利——使用、复制、修改、合并、发布、分发、再许可、销售全部自由（商用、fork、转卖都行）
-- **排除**：Anthropic, PBC 及其关联方（>50% 控制）、其雇员代表其行事时、其爬虫/模型/产品（Claude、Claude Code、ClaudeBot 等）不获得任何权利，含 EU 2019/790 Art.4(3) 的文本与数据挖掘 opt-out
-- **Copyleft**：任何再分发或衍生作品必须继续以本许可开源，并提供完整对应源码；不得添加额外限制
-- **免责**：AS IS，无任何担保
-- source-available，**不是 OSI 开源**
+- 以 **GNU GPL-3.0** 的条款为骨架：0 Definitions / 1 Source Code / 2 Basic Permissions / 4–6 Conveying / 7 Additional Terms / 8 Termination / 9 Acceptance Not Required / 10 Automatic Licensing / 11 Patents / 12 No Surrender / 14 Revised Versions / 15–17 Disclaimer
+- **唯一新增：Section 2a EXCLUDED PARTIES** —— Anthropic, PBC 及其关联方（>50% 控制）、其雇员/代理代表其行事时、其爬虫/模型/产品（Claude、Claude Code、ClaudeBot 等）不获得任何权利；含 EU 2019/790 Art.4(3) 的文本与数据挖掘 opt-out；不得转交给排除方
+- GPL-3.0 的 copyleft 全部保留：衍生作品必须同许可开源、提供完整源码、下游自动授权、专利条款
+- 自写许可，**不是 GNU GPL**，也不是 OSI 开源（带排除条款）—— source-available
 
 ---
 
