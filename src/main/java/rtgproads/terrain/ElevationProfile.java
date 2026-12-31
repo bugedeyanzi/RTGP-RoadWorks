@@ -5,8 +5,6 @@ import java.util.Map;
 
 import net.minecraft.world.World;
 
-import rtg.world.gen.ChunkGeneratorRTG;
-
 import rtgproads.RoadConfig;
 import rtgproads.world.RoadEdge;
 
@@ -22,6 +20,12 @@ import rtgproads.world.RoadEdge;
  * </ol>
  *
  * <p>整条路段一起算（顺序扫描），区块边界不会有台阶。
+ *
+ * <p><b>熔断</b>：算完再整段检查一次 —— 某处必须挖掉的深度（走廊中心地形 − 路面高度）
+ * 超过 {@code maxTunnel}，或（配了 {@code maxRelief} 时）整段走廊落差超过 {@code maxRelief}，
+ * 这一段直接作废（{@link #get} 返回 {@code null}），整条路都不铺。
+ * 免得像 RTGP-ChinaTerrain 的横断山脉（脊线 ~400 格、谷底 ~83 格）那样，
+ * 路被挖成一节一节的断头路。
  */
 public final class ElevationProfile {
 
@@ -29,6 +33,9 @@ public final class ElevationProfile {
     private static final int SMOOTH_RADIUS = 24;
     private static final int PASSES = 3;
     private static final float SEA = 63.0F;
+
+    /** 熔断标记：缓存里存它表示「这一段不铺」。 */
+    private static final float[] DEAD = new float[0];
 
     private static final Map<Long, float[]> CACHE =
         new LinkedHashMap<Long, float[]>(128, 0.75F, true) {
@@ -41,16 +48,20 @@ public final class ElevationProfile {
     private ElevationProfile() {
     }
 
+    /** 返回整段剖面；{@code null} 表示这段「熔断」不铺。 */
     public static synchronized float[] get(final RoadEdge edge, final World world,
-                                           final ChunkGeneratorRTG generator, final long roadSeed) {
+                                           final TerrainSource terrain, final long roadSeed) {
 
         final long k = edge.key * 0x9E3779B97F4A7C15L ^ (roadSeed * 0xC2B2AE3D27D4EB4FL);
         float[] profile = CACHE.get(k);
         if (profile == null) {
-            profile = compute(edge, world, generator);
+            profile = compute(edge, world, terrain);
+            if (profile == null) {
+                profile = DEAD;
+            }
             CACHE.put(k, profile);
         }
-        return profile;
+        return profile.length < 2 ? null : profile;
     }
 
     public static synchronized void clear() {
@@ -58,7 +69,7 @@ public final class ElevationProfile {
     }
 
     private static float[] compute(final RoadEdge edge, final World world,
-                                   final ChunkGeneratorRTG generator) {
+                                   final TerrainSource terrain) {
 
         int n = (int) Math.ceil(edge.length()) + 1;
         if (n < 8) {
@@ -70,6 +81,7 @@ public final class ElevationProfile {
 
         final int half = Math.max(0, RoadConfig.width() / 2);
         final float[] corridor = new float[n];
+        final float[] center = new float[n];
         final double[] pt = new double[2];
 
         for (int i = 0; i < n; i++) {
@@ -77,19 +89,38 @@ public final class ElevationProfile {
             edge.point(t, pt);
             final int cx = (int) Math.round(pt[0]);
             final int cz = (int) Math.round(pt[1]);
-            float min = HeightField.heightAt(world, generator, cx, cz);
+            float min = terrain.heightAt(world, cx, cz);
+            center[i] = Math.max(min, SEA);
             for (int o = -half; o <= half; o++) {
                 for (int p = -half; p <= half; p++) {
                     if (o * o + p * p > half * half + half) {
                         continue;
                     }
-                    final float h = HeightField.heightAt(world, generator, cx + o, cz + p);
+                    final float h = terrain.heightAt(world, cx + o, cz + p);
                     if (h < min) {
                         min = h;
                     }
                 }
             }
             corridor[i] = Math.max(min, SEA);
+        }
+
+        // 整段走廊落差（最高 − 最低）；maxRelief > 0 才检查。
+        final int maxRelief = RoadConfig.maxRelief();
+        if (maxRelief > 0) {
+            float lo = corridor[0];
+            float hi = corridor[0];
+            for (int i = 1; i < n; i++) {
+                if (corridor[i] < lo) {
+                    lo = corridor[i];
+                }
+                if (corridor[i] > hi) {
+                    hi = corridor[i];
+                }
+            }
+            if (hi - lo > maxRelief) {
+                return null;
+            }
         }
 
         final float[] result = triangleBlur(corridor, SMOOTH_RADIUS);
@@ -114,6 +145,22 @@ public final class ElevationProfile {
         for (int i = 0; i < n; i++) {
             if (result[i] < SEA - 2.0F) {
                 result[i] = SEA - 2.0F;
+            }
+        }
+
+        // 熔断：整段里「必须挖掉的深度」超过 maxTunnel → 这段不铺。
+        final int maxTunnel = RoadConfig.maxTunnel();
+        final int maxY = terrain.maxY(world) - 1;
+        for (int i = 0; i < n; i++) {
+            int y = Math.round(result[i]);
+            if (y < 3) {
+                y = 3;
+            }
+            if (y > maxY - 4) {
+                y = maxY - 4;
+            }
+            if (Math.round(center[i]) - y > maxTunnel) {
+                return null;
             }
         }
         return result;

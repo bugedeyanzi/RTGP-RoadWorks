@@ -25,14 +25,14 @@ import rtgproads.world.RoadWorldGenerator;
     modid = RTGPRoadWorks.MOD_ID,
     name = RTGPRoadWorks.MOD_NAME,
     version = RTGPRoadWorks.VERSION,
-    dependencies = "required-after:rtg@[9.1.0-0.5.3,);required-after:cavebiomesapi;",
+    dependencies = "required-after:rtg@[0.6.6,);required-after:cavebiomesapi;",
     acceptableRemoteVersions = "*"
 )
 public final class RTGPRoadWorks {
 
     public static final String MOD_ID = "rtgproads";
     public static final String MOD_NAME = "RTGP-RoadWorks";
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.1.1";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 

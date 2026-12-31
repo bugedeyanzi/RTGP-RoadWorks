@@ -11,7 +11,7 @@ import rtg.world.gen.ChunkLandscape;
 import rtg.world.gen.SkyRailwaySupport;
 
 /**
- * 数学地形高度查询。
+ * 数学地形高度查询（RTGP-SkyRailway 专用，由 {@link RtgpTerrain} 调用）。
  *
  * <p>只读 RTGP-SkyRailway 的 {@code getLandscape} 纯数学地形，
  * 不读世界里的方块（world.getHeight 会被树/村庄/湖改过，还会强制加载区块）。

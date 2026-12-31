@@ -25,6 +25,7 @@ public final class RoadConfig {
     private static int maxCut;
     private static int maxFill;
     private static int maxTunnel;
+    private static int maxRelief;
     private static boolean villageSpurs;
     private static int spurMaxLength;
     private static int bridgePillarSpacing;
@@ -48,6 +49,8 @@ public final class RoadConfig {
         maxCut = config.get(CATEGORY, "maxCut", 10).getInt(10);
         maxFill = config.get(CATEGORY, "maxFill", 6).getInt(6);
         maxTunnel = config.get(CATEGORY, "maxTunnel", 20).getInt(20);
+        maxRelief = config.get(CATEGORY, "maxRelief", 0,
+            "Kill a whole road segment if the terrain relief along its corridor (highest minus lowest) exceeds this many blocks. 0 = off.").getInt(0);
         villageSpurs = config.get(CATEGORY, "villageSpurs", true).getBoolean(true);
         spurMaxLength = config.get(CATEGORY, "spurMaxLength", 384).getInt(384);
         bridgePillarSpacing = config.get(CATEGORY, "bridgePillarSpacing", 8).getInt(8);
@@ -67,6 +70,7 @@ public final class RoadConfig {
     public static int maxCut() { return maxCut; }
     public static int maxFill() { return maxFill; }
     public static int maxTunnel() { return maxTunnel; }
+    public static int maxRelief() { return maxRelief; }
     public static boolean villageSpurs() { return villageSpurs; }
     public static int spurMaxLength() { return spurMaxLength; }
     public static int bridgePillarSpacing() { return bridgePillarSpacing; }

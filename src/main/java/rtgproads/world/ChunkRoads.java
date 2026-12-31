@@ -6,11 +6,10 @@ import java.util.List;
 
 import net.minecraft.world.World;
 
-import rtg.world.gen.ChunkGeneratorRTG;
-
 import rtgproads.RTGPRoadWorks;
 import rtgproads.RoadConfig;
 import rtgproads.build.RoadPaving;
+import rtgproads.terrain.TerrainSource;
 
 /**
  * 每个区块的道路生成调度：收集与当前区块相交的路段，交给 RoadPaving。
@@ -20,7 +19,7 @@ public final class ChunkRoads {
     private ChunkRoads() {
     }
 
-    public static void build(final World world, final ChunkGeneratorRTG generator,
+    public static void build(final World world, final TerrainSource terrain,
                              final int chunkX, final int chunkZ) {
 
         if (!RoadConfig.enabled()) {
@@ -30,9 +29,6 @@ public final class ChunkRoads {
             return;
         }
         if (world.provider.getDimension() != 0) {
-            return;
-        }
-        if (!(world.getBiomeProvider() instanceof rtg.world.biome.BiomeProviderRTG)) {
             return;
         }
 
@@ -48,10 +44,9 @@ public final class ChunkRoads {
             final List<RoadEdge> near = RoadGraph.linksNear(seed, chunkX, chunkZ);
 
             final List<RoadEdge> spurs;
-            if (RoadConfig.villageSpurs() && generator.isMapFeaturesEnabled()
-                && generator.getChunkGenSettings().useVillages) {
+            if (RoadConfig.villageSpurs() && terrain.villageSpurs(world)) {
                 spurs = RoadGraph.villageSpurs(seed, chunkX, chunkZ,
-                    world.getBiomeProvider(), generator.getChunkGenSettings().villageDistance);
+                    world.getBiomeProvider(), terrain.villageDistance());
             } else {
                 spurs = Collections.emptyList();
             }
@@ -63,10 +58,10 @@ public final class ChunkRoads {
             }
 
             for (int i = 0; i < main.size(); i++) {
-                RoadPaving.pave(world, generator, main.get(i), chunkX, chunkZ, seed);
+                RoadPaving.pave(world, terrain, main.get(i), chunkX, chunkZ, seed);
             }
             for (int i = 0; i < side.size(); i++) {
-                RoadPaving.pave(world, generator, side.get(i), chunkX, chunkZ, seed);
+                RoadPaving.pave(world, terrain, side.get(i), chunkX, chunkZ, seed);
             }
         } catch (final Throwable t) {
             RTGPRoadWorks.LOGGER.error("[RTGP-RoadWorks] road generation failed at chunk {},{}: {}",

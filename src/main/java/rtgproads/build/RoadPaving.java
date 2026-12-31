@@ -10,12 +10,9 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import rtg.world.gen.ChunkGeneratorRTG;
-import rtg.world.gen.SkyRailwaySupport;
-
 import rtgproads.RoadConfig;
 import rtgproads.terrain.ElevationProfile;
-import rtgproads.terrain.HeightField;
+import rtgproads.terrain.TerrainSource;
 import rtgproads.world.RoadEdge;
 
 /**
@@ -25,6 +22,7 @@ import rtgproads.world.RoadEdge;
  * <ul>
  *   <li>只写本区块的 16x16；</li>
  *   <li>高度一律来自 {@link ElevationProfile}（纯数学地形）；</li>
+ *   <li>熔断的路段（{@link ElevationProfile#get} 返回 null）整段不铺；</li>
  *   <li>障碍物（人造方块 / 结构）不覆盖，跳过这一列；</li>
  *   <li>树、叶子、草这些天然植被可以清理。</li>
  * </ul>
@@ -60,7 +58,7 @@ public final class RoadPaving {
     private RoadPaving() {
     }
 
-    public static void pave(final World world, final ChunkGeneratorRTG generator,
+    public static void pave(final World world, final TerrainSource terrain,
                             final RoadEdge edge, final int chunkX, final int chunkZ,
                             final long roadSeed) {
 
@@ -68,14 +66,17 @@ public final class RoadPaving {
             return;
         }
 
-        final float[] profile = ElevationProfile.get(edge, world, generator, roadSeed);
+        final float[] profile = ElevationProfile.get(edge, world, terrain, roadSeed);
+        if (profile == null) {
+            return; // 熔断：这一段整段不铺
+        }
         final int n = profile.length;
         if (n < 2) {
             return;
         }
 
         final int half = Math.max(0, RoadConfig.width() / 2);
-        final int maxY = SkyRailwaySupport.buildHeight() - 1;
+        final int maxY = terrain.maxY(world) - 1;
         final int pillarEvery = Math.max(1, RoadConfig.bridgePillarSpacing());
         final double[] pt = new double[2];
 
@@ -111,16 +112,16 @@ public final class RoadPaving {
                     final int ix = px + (int) Math.round((x - px) * (k / (double) steps));
                     final int iz = pz + (int) Math.round((z - pz) * (k / (double) steps));
                     final int iy = py + (int) Math.round((y - py) * (k / (double) steps));
-                    disc(world, generator, ix, iz, iy, false, false, half, chunkX, chunkZ);
+                    disc(world, terrain, ix, iz, iy, false, false, half, chunkX, chunkZ);
                 }
             }
 
-            disc(world, generator, x, z, y, slab, pillar, half, chunkX, chunkZ);
+            disc(world, terrain, x, z, y, slab, pillar, half, chunkX, chunkZ);
         }
     }
 
     /** 以 (x,z) 为圆心、半径 half 的圆形路面，只写当前区块。 */
-    private static void disc(final World world, final ChunkGeneratorRTG generator,
+    private static void disc(final World world, final TerrainSource terrain,
                              final int x, final int z, final int y,
                              final boolean slab, final boolean pillar,
                              final int half, final int chunkX, final int chunkZ) {
@@ -142,33 +143,33 @@ public final class RoadPaving {
                 if ((bx >> 4) != chunkX || (bz >> 4) != chunkZ) {
                     continue;
                 }
-                column(world, generator, bx, bz, y, slab && dx == 0 && dz == 0,
+                column(world, terrain, bx, bz, y, slab && dx == 0 && dz == 0,
                     pillar, half, dx, dz);
             }
         }
     }
 
-    private static void column(final World world, final ChunkGeneratorRTG generator,
+    private static void column(final World world, final TerrainSource terrain,
                                final int x, final int z, final int y,
                                final boolean slab, final boolean pillar,
                                final int half, final int dx, final int dz) {
 
-        final int maxY = SkyRailwaySupport.buildHeight() - 1;
+        final int maxY = terrain.maxY(world) - 1;
         if (y < 3 || y > maxY - 4) {
             return;
         }
 
-        int ground = Math.round(HeightField.heightAt(world, generator, x, z));
+        int ground = Math.round(terrain.heightAt(world, x, z));
         if (!solid(world, x, ground, z)) {
             ground = groundBelow(world, x, ground, z);
             if (ground < 0) {
                 return;
             }
         }
-        final int terrain = Math.max(ground, SEA_FLOOR);
-        final int depth = terrain - y;
-        final int rise = y - terrain;
-        final boolean overWater = ground < terrain;
+        final int terrainY = Math.max(ground, SEA_FLOOR);
+        final int depth = terrainY - y;
+        final int rise = y - terrainY;
+        final boolean overWater = ground < terrainY;
 
         if (depth > RoadConfig.maxTunnel()) {
             return;
@@ -176,7 +177,7 @@ public final class RoadPaving {
 
         final int clearTop = depth > RoadConfig.maxCut()
             ? Math.min(y + 3, maxY)
-            : Math.min(terrain, maxY);
+            : Math.min(terrainY, maxY);
 
         // 1) 障碍检查：y..clearTop 之间只能有天然地表 / 可清理植被 / 空气
         for (int yy = y; yy <= clearTop; yy++) {
@@ -235,7 +236,7 @@ public final class RoadPaving {
                 }
             }
         } else if (rise > 0) {
-            for (int yy = y - 1; yy > terrain; yy--) {
+            for (int yy = y - 1; yy > terrainY; yy--) {
                 final BlockPos pos = new BlockPos(x, yy, z);
                 if (airOrLiquid(world, pos)) {
                     world.setBlockState(pos, base, 2);

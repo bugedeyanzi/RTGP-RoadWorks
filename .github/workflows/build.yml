@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p libs
           curl -fsSL -o libs/cavebiomesapi-1.1.6.jar             https://cdn.modrinth.com/data/5PQiDrTN/versions/3ooTo5K6/cavebiomesapi-1.1.6.jar
-          curl -fsSL -o libs/RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.7/RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar
+          curl -fsSL -o libs/RTGP-SkyRailway-1.12.2-0.6.7.jar         https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.6.7/RTGP-SkyRailway-1.12.2-0.6.7.jar
           echo "eca5842ba009650892076903c5bf49d6b2e792e3  libs/cavebiomesapi-1.1.6.jar" | sha1sum -c -
 
       - name: Build
